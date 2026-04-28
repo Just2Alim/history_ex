@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>История Казахстана — Интеллектуальная карта</title>
+    <meta name="description" content="Интерактивная хронологическая карта для подготовки к экзамену по истории Казахстана. Блоки 2 и 3.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Ambient background particles -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Header -->
+    <header id="main-header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="24" cy="24" r="22" stroke="url(#logo-grad)" stroke-width="2.5"/>
+                        <path d="M24 6 L28 18 L40 18 L30 26 L34 38 L24 30 L14 38 L18 26 L8 18 L20 18 Z" fill="url(#logo-grad)"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="0" y1="0" x2="48" y2="48">
+                                <stop offset="0%" stop-color="#00b4d8"/>
+                                <stop offset="100%" stop-color="#e0aaff"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>История Казахстана</h1>
+                    <p>Интеллектуальная карта • Подготовка к сессии</p>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="search-box" id="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Поиск по вопросам..." autocomplete="off">
+                    <kbd>Ctrl+K</kbd>
+                </div>
+                <div class="progress-badge" id="progress-badge">
+                    <span id="progress-count">0</span> / <span id="progress-total">70</span> изучено
+                    <div class="progress-bar-mini"><div class="progress-fill-mini" id="progress-fill"></div></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation tabs -->
+    <nav id="block-nav">
+        <div class="nav-inner">
+            <button class="nav-tab active" data-block="all">
+                <span class="tab-icon">📚</span> Все вопросы
+                <span class="tab-count" id="tab-count-all">70</span>
+            </button>
+            <button class="nav-tab" data-block="1">
+                <span class="tab-icon">📜</span> Блок 1
+                <span class="tab-count" id="tab-count-1">36</span>
+            </button>
+            <button class="nav-tab" data-block="2">
+                <span class="tab-icon">⚔️</span> Блок 2
+                <span class="tab-count" id="tab-count-2">35</span>
+            </button>
+            <button class="nav-tab" data-block="3">
+                <span class="tab-icon">🏛️</span> Блок 3
+                <span class="tab-count" id="tab-count-3">35</span>
+            </button>
+            <button class="nav-tab" data-block="starred">
+                <span class="tab-icon">⭐</span> Избранное
+                <span class="tab-count" id="starred-count">0</span>
+            </button>
+            <button class="nav-tab quiz-tab" id="start-quiz-btn">
+                <span class="tab-icon">🧪</span> Тест
+                <span class="tab-count quiz-glow">▶</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Stats section -->
+    <section id="stats-section">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📖</div>
+                <div class="stat-value" id="stat-total-q">70</div>
+                <div class="stat-label">Вопросов</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-value">Древность–2022</div>
+                <div class="stat-label">Период</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🧠</div>
+                <div class="stat-value" id="stat-total-a">70</div>
+                <div class="stat-label">Ассоциаций</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-value" id="stat-progress">0%</div>
+                <div class="stat-label">Прогресс</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline -->
+    <main id="timeline-container">
+        <div class="timeline-line"></div>
+        <div id="cards-container"></div>
+    </main>
+
+    <!-- Back to top button -->
+    <button id="back-to-top" aria-label="Наверх">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 15l-6-6-6 6"/>
+        </svg>
+    </button>
+
+    <!-- Quiz Overlay -->
+    <div id="quiz-overlay" class="quiz-overlay hidden">
+        <div class="quiz-container">
+            <!-- Quiz Header -->
+            <div class="quiz-header">
+                <div class="quiz-header-left">
+                    <h2 class="quiz-title">🧪 Тест по истории</h2>
+                    <div class="quiz-subtitle" id="quiz-subtitle">Проверь свои знания</div>
+                </div>
+                <button class="quiz-close-btn" id="quiz-close-btn" title="Закрыть">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Quiz Setup -->
+            <div class="quiz-setup" id="quiz-setup">
+                <div class="quiz-setup-title">Настройка теста</div>
+                <div class="quiz-setup-grid">
+                    <button class="quiz-block-btn active" data-quiz-block="all">📚 Все (<span id="quiz-btn-count-all">0</span>)</button>
+                    <button class="quiz-block-btn" data-quiz-block="1">📜 Блок 1 (<span id="quiz-btn-count-1">0</span>)</button>
+                    <button class="quiz-block-btn" data-quiz-block="2">⚔️ Блок 2 (<span id="quiz-btn-count-2">0</span>)</button>
+                    <button class="quiz-block-btn" data-quiz-block="3">🏛️ Блок 3 (<span id="quiz-btn-count-3">0</span>)</button>
+                </div>
+                <div class="quiz-setup-options">
+                    <label class="quiz-option-label">
+                        <span>Количество вопросов:</span>
+                        <select id="quiz-count-select">
+                            <option value="10">10</option>
+                            <option value="20" selected>20</option>
+                            <option value="35">35</option>
+                            <option value="1000">Все</option>
+                        </select>
+                    </label>
+                    <label class="quiz-option-label">
+                        <span>Режим:</span>
+                        <select id="quiz-mode-select">
+                            <option value="answer">Угадай ответ по вопросу</option>
+                            <option value="title">Угадай вопрос по ответу</option>
+                            <option value="association">Угадай ассоциацию</option>
+                        </select>
+                    </label>
+                </div>
+                <button class="quiz-start-btn" id="quiz-start-btn">🚀 Начать тест</button>
+            </div>
+
+            <!-- Quiz Question -->
+            <div class="quiz-question-area hidden" id="quiz-question-area">
+                <div class="quiz-progress-row">
+                    <div class="quiz-progress-info">
+                        <span id="quiz-current-num">1</span> / <span id="quiz-total-num">20</span>
+                    </div>
+                    <div class="quiz-score-info">
+                        ✅ <span id="quiz-correct">0</span> &nbsp; ❌ <span id="quiz-wrong">0</span>
+                    </div>
+                </div>
+                <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+
+                <div class="quiz-prompt-label" id="quiz-prompt-label">Вопрос:</div>
+                <div class="quiz-prompt" id="quiz-prompt"></div>
+
+                <div class="quiz-options" id="quiz-options"></div>
+
+                <div class="quiz-feedback hidden" id="quiz-feedback">
+                    <div class="quiz-feedback-icon" id="quiz-feedback-icon"></div>
+                    <div class="quiz-feedback-text" id="quiz-feedback-text"></div>
+                    <div class="quiz-feedback-detail" id="quiz-feedback-detail"></div>
+                </div>
+
+                <button class="quiz-next-btn hidden" id="quiz-next-btn">Следующий →</button>
+            </div>
+
+            <!-- Quiz Results -->
+            <div class="quiz-results hidden" id="quiz-results">
+                <div class="quiz-results-icon" id="quiz-results-icon">🏆</div>
+                <div class="quiz-results-title" id="quiz-results-title">Отличная работа!</div>
+                <div class="quiz-results-score">
+                    <span id="quiz-final-score">0</span> / <span id="quiz-final-total">20</span>
+                </div>
+                <div class="quiz-results-pct" id="quiz-results-pct">0%</div>
+                <div class="quiz-results-bar"><div class="quiz-results-fill" id="quiz-results-fill"></div></div>
+                <div class="quiz-results-msg" id="quiz-results-msg"></div>
+                <div class="quiz-results-actions">
+                    <button class="quiz-retry-btn" id="quiz-retry-btn">🔄 Пройти заново</button>
+                    <button class="quiz-exit-btn" id="quiz-exit-btn">← Вернуться к карте</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="main-footer">
+        <p>Интеллектуально-хронологическая карта • История Казахстана</p>
+        <p class="footer-sub">Создано для подготовки к сессии · 2026</p>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
